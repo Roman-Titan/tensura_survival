@@ -1294,7 +1294,16 @@ const SKILLS={
 'Солнечный Столп':{desc:'Столп света обрушивается на врага.',cd:6.5,cast(g,p,t){const tr=p.skills[this.n].tier;const d=(120 * TM[tr] + p.mag * 1.8) * elemMul(p,this.el);const cx=t?t.x:p.x,cy=t?t.y:p.y;const R=180 * (p.aoeMult||1);for(const e of g.enemies)if(e.alive&&d2(e.x,e.y,cx,cy)<R * R)e.dmg(d,src(tr));for(const b of g.bosses)if(b.alive&&d2(b.x,b.y,cx,cy)<R * R)b.dmg(d,src(tr));skillVFX(g,cx,cy,'nova','#fff0c0',R);}},
 'Сингулярность':{desc:'Гравитационное сжатие притягивает и бьёт врагов.',cd:7,cast(g,p){const tr=p.skills[this.n].tier;const d=(110 * TM[tr] + p.mag * 1.8) * elemMul(p,this.el);const R=280 * (p.aoeMult||1);for(const e of g.enemies)if(e.alive&&d2(e.x,e.y,p.x,p.y)<R * R){e.dmg(d,src(tr));const ang=Math.atan2(p.y-e.y,p.x-e.x);e.x+=Math.cos(ang) * 60;e.y+=Math.sin(ang) * 60;}for(const b of g.bosses)if(b.alive&&d2(b.x,b.y,p.x,p.y)<R * R)b.dmg(d,src(tr));skillVFX(g,p.x,p.y,'vortex','#b09060',R);}},
 'Печать Проклятий':{desc:'Накладывает метку уязвимости и снижает атаку.',cd:7.5,cast(g,p){const tr=p.skills[this.n].tier;const d=(95 * TM[tr] + p.mag * 1.6) * elemMul(p,this.el);const R=250 * (p.aoeMult||1);for(const e of g.enemies)if(e.alive&&d2(e.x,e.y,p.x,p.y)<R * R){e.dmg(d,src(tr));e.marked=Math.max(e.marked||0,4);e.atk*=0.75;}for(const b of g.bosses)if(b.alive&&d2(b.x,b.y,p.x,p.y)<R * R){b.dmg(d,src(tr));b.marked=Math.max(b.marked||0,4);}skillVFX(g,p.x,p.y,'rune','#a040a0',R);}},
-'Аура Эмоций':{desc:'Даёт вдохновение, удачу и ускорение.',cd:8.5,cast(g,p){p.buffs.insp=Math.max(p.buffs.insp,6);p.buffs.luck=Math.max(p.buffs.luck,6);p.buffs.haste=Math.max(p.buffs.haste,5);skillVFX(g,p.x,p.y,'rune','#a0c0ff',150);}}
+'Аура Эмоций':{desc:'Даёт вдохновение, удачу и ускорение.',cd:8.5,cast(g,p){p.buffs.insp=Math.max(p.buffs.insp,6);p.buffs.luck=Math.max(p.buffs.luck,6);p.buffs.haste=Math.max(p.buffs.haste,5);skillVFX(g,p.x,p.y,'rune','#a0c0ff',150);}},
+'Абсолютный Ноль':{desc:'Замораживает врагов на 5 сек и наносит ледяной урон.',cd:10,el:'ice',cast(g,p){
+  const t=p.skills[this.n].tier;
+  const R=220 * (p.aoeMult||1);
+  const d=(100 * TM[t] + p.mag * 1.4) * elemMul(p,'ice');
+  for(const e of g.enemies)if(e.alive&&d2(e.x,e.y,p.x,p.y)<R * R){e.dmg(d,src(t));e.slowTimer=Math.max(e.slowTimer||0,5);}
+  for(const b of g.bosses)if(b.alive&&d2(b.x,b.y,p.x,p.y)<R * R){b.dmg(d,src(t));b.slowTimer=Math.max(b.slowTimer||0,2.5);}
+  g.ftxt.push(new FTxt('❄ АБСОЛЮТНЫЙ НОЛЬ!',p.x,p.y-45,'#a0e0ff',2,18));
+  skillVFX(g,p.x,p.y,'ice','#a0e0ff',R);
+}},
 };
 
 const SPELLS=[
@@ -3346,6 +3355,7 @@ constructor(rid,ch,loc){
   this.wep=WEAPONS[0];this.arts=[];
   this.spells=[{def:SPELLS[0],cd:0}];
   this.skills={};this.slots=[null,null,null];
+  this.usedSkills=new Set();this.usedSpells=new Set();this.usedArts=new Set();
   this.es=0;this.loc=loc;
   this.mpR=3;this.hpR=0;this.mres=0;this.apen=0;this.imp=0;
   this.hpRegenPct=0.01;
@@ -4327,7 +4337,7 @@ class Game {
     this.srid=null;this.sch=null;this.sloc=null;this.cnm='';
     this.chrS=0;this.chrScrl=0;this.lvc=[];this.evoShow=null;this.retTo=null;
     this.enemies=[];this.bosses=[];this.proj=[];this.particles=[];this.ftxt=[];this.mines=[];this.lasers=[];this.pools=[];this.slashes=[];this.cosmicBeams=[];this.shockwaves=[];this.timers=[];
-    this.props=[];this.propTimer=6;this.orbs=[];this.chests=[];this.bossArena=null;this.fieldChestTimer=80;
+    this.props=[];this.propTimer=6;this.orbs=[];this.chests=[];this.bossArena=null;this.altarCd=150;this.fieldChestTimer=130;;
     this.rerolls=3;this.chestChoices=null;this.chestCursed=false;
     this.swarmEvent=null;this.swarmCd=45;this.bgCanvas=null;this.invSelectedSk=null;
     this.player=null;this.loc=null;
@@ -4358,7 +4368,7 @@ class Game {
       const r=cv.getBoundingClientRect();
       this.mx=(e.clientX-r.left)/r.width*W;this.my=(e.clientY-r.top)/r.height*H;
     });
-    cv.addEventListener('mousedown',e=>{AU.i();AU.music(this.state==='playing'?'combat':'menu');this.md(e.button);e.preventDefault();});
+    cv.addEventListener('mousedown',e=>{AU.i();if(!AU.tr)AU.music(this.state==='playing'?'combat':'menu');this.md(e.button);e.preventDefault();});
     cv.addEventListener('wheel',e=>{this.onWheel(e.deltaY);e.preventDefault();},{passive:false});
     cv.addEventListener('contextmenu',e=>e.preventDefault());
   }
@@ -4408,6 +4418,7 @@ class Game {
     const r1=syn.req.at(0),r2=syn.req.at(1);
     if(syn.type==='skill'){
       if(syn.cost)p.frag-=syn.cost;
+	  p.usedSkills.add(r1);p.usedSkills.add(r2);
       const s1=p.slots.indexOf(r1),s2=p.slots.indexOf(r2);
       delete p.skills[r1];delete p.skills[r2];
       if(s1!==-1)p.slots[s1]=null;
@@ -4424,11 +4435,13 @@ class Game {
       this.ftxt.push(new FTxt('✦ СИНТЕЗ: '+syn.result+'!',p.x,p.y-60,syn.color,3,24));
       AU.sfx('sec');
     }else if(syn.type==='art'){
+	  p.usedArts.add(r1);p.usedArts.add(r2);
       p.arts=p.arts.filter(a=>a.n!==r1&&a.n!==r2);
       p.arts.push(syn.result);syn.result.e(p);
       this.ftxt.push(new FTxt('✦ СИНТЕЗ: '+syn.result.n,p.x,p.y-60,syn.color,3,22));
       AU.sfx('evo');
     }else if(syn.type==='spell'){
+	  p.usedSpells.add(r1);p.usedSpells.add(r2);
       p.spells=p.spells.filter(s=>s.def.n!==r1&&s.def.n!==r2);
       p.spells.push({def:syn.result,cd:0});
       if(this.magicMaster)p.spells.sort((a,b)=>b.def.t-a.def.t);
@@ -4544,7 +4557,7 @@ class Game {
       else if(my>=395&&my<=445 && mx>=W/2-200 && mx<=W/2+200){this.recordRun();this.state='menu';this.player=null;AU.stop();AU.music('menu');}
     }
     else if(this.state==='evolution'){
-      this.state='playing';if(this.pendingLv>0)this.pendingLv--;if(this.pendingLv>0)this.triggerLv();AU.sfx('sel');
+      AU.setMuffle(false);this.state='playing';if(this.pendingLv>0)this.pendingLv--;if(this.pendingLv>0)this.triggerLv();AU.sfx('sel');
     }
     else if(this.state==='forge'){
       const pool=this.forgeItems;const startY=160;
@@ -4659,9 +4672,9 @@ class Game {
     else if(this.state==='playing'){
       if(k==='escape')this.state='paused';
 	  else if(k==='tab'){this.state='inventory';this.invSelectedSk=null;AU.setMuffle(true);AU.sfx('sel');}
-      else if(k==='q')this.useSk(0);
-      else if(k==='e')this.useSk(1);
-      else if(k==='r')this.useSk(2);
+      else if(k==='q'||k==='й')this.useSk(0);
+      else if(k==='e'||k==='у')this.useSk(1);
+      else if(k==='r'||k==='к')this.useSk(2);
       else if(k==='v'&&this.player){
         this.player.autoPotion=!this.player.autoPotion;
         this.ftxt.push(new FTxt('Авто-зелье: '+(this.player.autoPotion?'ВКЛ':'ВЫКЛ'),this.player.x,this.player.y-40,this.player.autoPotion?'#a0ffa0':'#ff8080',1.5,14));
@@ -4690,7 +4703,7 @@ class Game {
 
     else if(this.state==='evolution'){
       if(k==='enter'||k===' '||k==='escape'){
-        this.state='playing';if(this.pendingLv>0)this.pendingLv--;if(this.pendingLv>0)this.triggerLv();
+        AU.setMuffle(false);this.state='playing';if(this.pendingLv>0)this.pendingLv--;if(this.pendingLv>0)this.triggerLv();
       }
     }
     else if(this.state==='forge'){
@@ -4821,7 +4834,7 @@ class Game {
     this.player.game = this;
     this.loc=this.sloc;this.buildMapTexture();
     this.enemies=[];this.bosses=[];this.proj=[];this.particles=[];this.ftxt=[];this.mines=[];this.lasers=[];this.pools=[];this.slashes=[];this.cosmicBeams=[];this.shockwaves=[];this.timers=[];
-    this.props=[];this.propTimer=8;this.orbs=[];this.chests=[];this.bossArena=null;this.fieldChestTimer=80;
+    this.props=[];this.propTimer=8;this.altarCd=150;this.orbs=[];this.chests=[];this.bossArena=null;this.fieldChestTimer=130;
     this.rerolls=3;this.chestChoices=null;this.swarmEvent=null;this.swarmCd=45;
     for(let i=0;i<6;i++)this.spawnArenaProp();
     this.wave=1;this.wt=0;this.st=0;this.bsSpawned=new Set();this.shake=0;this.runTime=0;
@@ -4960,6 +4973,7 @@ class Game {
   
   evolveSkill(p,name){
     const evo=SKILL_EVO[name];if(!evo)return name;
+    p.usedSkills.add(name);
     const next=evo.next;delete p.skills[name];
     p.skills[next]={tier:(evo.startTier||0),cd:0,resCd:0};
     for(let i=0;i<3;i++)if(p.slots[i]===name)p.slots[i]=next;
@@ -5166,10 +5180,12 @@ class Game {
   spawnArenaProp(){
     if(!this.props)this.props=[];
     if(this.props.length>=12)return;
-    const types=['mana_crystal','hipokute','altar','magnet_rune','megiddo_rune','haste_rune'];
-    const weights=[0.32,0.28,0.14,0.10,0.08,0.08];
+    const canAltar=(this.altarCd||0)<=0&&!this.props.some(pr=>pr.type==='altar'&&pr.alive);
+    const types=canAltar?['mana_crystal','hipokute','altar','magnet_rune','megiddo_rune','haste_rune']:['mana_crystal','hipokute','magnet_rune','megiddo_rune','haste_rune'];
+    const weights=canAltar?[0.34,0.30,0.08,0.10,0.09,0.09]:[0.37,0.33,0.10,0.10,0.10];
     let r=Math.random(),type='mana_crystal';
     for(let i=0;i<types.length;i++){r-=weights.at(i);if(r<=0){type=types.at(i);break;}}
+    if(type==='altar')this.altarCd=180;
     this.props.push({type:type,x:rnd(180,WW-180),y:rnd(180,WH-180),r:type==='altar'?65:18,progress:0,alive:true});
   }
 
@@ -5429,6 +5445,7 @@ class Game {
     }
 
     this.propTimer-=dt;
+	if(this.altarCd>0)this.altarCd=Math.max(0,this.altarCd-dt);
     if(this.propTimer<=0){this.propTimer=14;this.spawnArenaProp();}
     if(this.props){
       for(let i=this.props.length-1;i>=0;i--){
@@ -5463,12 +5480,12 @@ class Game {
     if(isMoving&&this.bosses.length===0&&!this.finalWave&&this.chests.length<4){
       this.fieldChestTimer-=dt;
       if(this.fieldChestTimer<=0){
-        this.fieldChestTimer=80;
+        this.fieldChestTimer=130;
         const spreadAng=p.aim+rnd(-0.55,0.55);
         const dist=rnd(520,780);
         const cx=cl(p.x+Math.cos(spreadAng)*dist,140,WW-140);
         const cy=cl(p.y+Math.sin(spreadAng)*dist,140,WH-140);
-        const isCursed=this.wave>=15&&Math.random()<0.15;
+        const isCursed=this.wave>=15&&Math.random()<0.05;
         this.chests.push({x:cx,y:cy,cursed:isCursed});
         this.ftxt.push(new FTxt(isCursed?'☠ Впереди замечен Чёрный сундук!':'👑 Впереди замечен Сундук реликвий!',p.x,p.y-55,isCursed?'#ff40a0':'#ffd700',2.5,16));
         AU.sfx('pickup');
@@ -5640,7 +5657,7 @@ class Game {
           this.ftxt.push(new FTxt('+'+~~bossXp+' XP',b.x,b.y-20,'#ffdd44',2,16));
           const nLv=p.gainXp(bossXp);
           if(nLv>0){this.pendingLv+=nLv;if(this.state==='playing')this.triggerLv();}
-          this.chests.push({x:b.x,y:b.y,cursed:this.wave>=15&&Math.random()<0.25});
+          this.chests.push({x:b.x,y:b.y,cursed:this.wave>=15&&Math.random()<0.08});
         }
         
         for(let j=0;j<50;j++)this.particles.push(new Part(b.x,b.y,b.c));
@@ -5666,6 +5683,9 @@ class Game {
     }
     this.bosses=nb;
     for(const x of toAdd)this.bosses.push(x);
+    if(this.bosses.length===0&&!this.finalWave&&this.state==='playing'&&(AU.tr==='boss'||AU.tr==='dragon'||AU.tr==='final')){
+      AU.music('combat');
+    }
     for(let i=this.particles.length-1;i>=0;i--){const pt=this.particles[i];pt.update(dt);if(pt.l<=0)this.particles.splice(i,1);}
     if(this.mines)for(let i=this.mines.length-1;i>=0;i--){this.mines[i].life-=dt;if(this.mines[i].life<=0)this.mines.splice(i,1);}
     if(this.pools)for(let i=this.pools.length-1;i>=0;i--){
@@ -6159,6 +6179,8 @@ Game.prototype.rHUD=function(){
   txClip(parryTxt,20,388,320,{size:10,color:parryCol,weight:parryReady?'bold':''});
   if(p.parryWindow>0){ctx.fillStyle='rgba(255,220,80,.3)';ctx.fillRect(20,392,320,3);}
   tx('ESC — пауза  V — авто-зелье  F — парирование',20,404,{size:10,color:'#606878'});
+  tx('TAB — инвентарь, навыки и синтез',20,418,{size:10,color:'#50c8dc'});
+
   
   const rx=W-350;
   ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(rx,10,340,235);
@@ -6307,6 +6329,13 @@ Game.prototype.rHUD=function(){
   const mmSX=(mmW-4)/WW,mmSY=(mmH-4)/WH;
   for(const e of this.enemies){if(!e.alive)continue;ctx.fillStyle='#ff6060';ctx.fillRect(mmX+2+e.x*mmSX,mmY+2+e.y*mmSY,2,2);}
   for(const b of this.bosses){if(!b.alive)continue;ctx.fillStyle='#ff2020';ctx.fillRect(mmX+2+b.x*mmSX-2,mmY+2+b.y*mmSY-2,5,5);}
+  if(this.chests)for(const ch of this.chests){
+    const cx=mmX+2+ch.x * mmSX,cy=mmY+2+ch.y * mmSY;
+    ctx.fillStyle=ch.cursed?'#ff40a0':'#ffd700';
+    ctx.fillRect(cx-3,cy-3,6,6);
+    ctx.strokeStyle='#ffffff';ctx.lineWidth=1;
+    ctx.strokeRect(cx-3.5,cy-3.5,7,7);
+  }
   ctx.strokeStyle='rgba(80,200,220,.8)';ctx.lineWidth=1;
   ctx.strokeRect(mmX+2+this.camX*mmSX,mmY+2+this.camY*mmSY,W*mmSX,H*mmSY);
   if(this.player){ctx.fillStyle='#50c8dc';ctx.beginPath();
