@@ -630,13 +630,22 @@ const SKILL_ELEM={
 };
 
 const SKILLS={
-'Пожиратель':{desc:'Поглощает врагов с HP<30%. Шанс 15% выучить навык.',cd:6,cast(g,p){const t=p.skills[this.n].tier;const h=20+t*15;const E=elemMul(p,this.el);p.hp=Math.min(p.maxHp,p.hp+h);p.mp=Math.min(p.maxMp,p.mp+h);const pR=90*(p.aoeMult||1);for(const e of g.enemies){if(!e.alive||d2(e.x,e.y,p.x,p.y)>=pR*pR)continue;if(e.hp<e.maxHp*0.3){e.alive=false;p.hp=Math.min(p.maxHp,p.hp+e.maxHp*0.3);p.mp=Math.min(p.maxMp,p.mp+e.maxHp*0.2);g.ftxt.push(new FTxt('ПОГЛОЩЕНО!',e.x,e.y,'#50c8dc',1.5,16));AU.sfx('absorb');if(Math.random()<0.15){const avail=Object.keys(SKILLS).filter(s=>!p.skills[s]&&!Object.values(SKILL_EVO).some(ev=>ev.next===s)&&!SKILLS[s].ult);if(avail.length){const ns=pick(avail);p.addSk(ns);g.ftxt.push(new FTxt('НАВЫК: '+ns,e.x,e.y-30,'#a0c0ff',2,14));}}}else e.dmg(25*TM[t]*E);}for(const b of g.bosses)if(b.alive&&d2(b.x,b.y,p.x,p.y)<pR*pR)b.dmg(25*TM[t]*E,src(t));g.particles.push(...[...Array(15)].map(()=>new Part(p.x,p.y,'#50c8dc')));g.ftxt.push(new FTxt('+'+h+' HP',p.x,p.y-30,'#50ff8a'));}},
-'Обжорство':{desc:'Поглощение HP<50%. Шанс 25%.',cd:5,cast(g,p){const t=p.skills[this.n].tier;const d=40*TM[t]+p.mag;const E=elemMul(p,this.el);const gR=110*(p.aoeMult||1);for(const e of g.enemies){if(!e.alive||d2(e.x,e.y,p.x,p.y)>=gR*gR)continue;if(e.hp<e.maxHp*0.5){e.alive=false;p.hp=Math.min(p.maxHp,p.hp+e.maxHp*0.4);p.mp=Math.min(p.maxMp,p.mp+e.maxHp*0.3);g.ftxt.push(new FTxt('ПОГЛОЩЕНО!',e.x,e.y,'#80e0ff',1.5,16));AU.sfx('absorb');if(Math.random()<0.25){const avail=Object.keys(SKILLS).filter(s=>!p.skills[s]&&!Object.values(SKILL_EVO).some(ev=>ev.next===s)&&!SKILLS[s].ult);if(avail.length){const ns=pick(avail);p.addSk(ns);g.ftxt.push(new FTxt('НАВЫК: '+ns,e.x,e.y-30,'#a0c0ff',2,14));}}}else e.dmg(d*E);}for(const b of g.bosses)if(b.alive&&d2(b.x,b.y,p.x,p.y)<gR*gR)b.dmg(d*E,src(t));p.hp=Math.min(p.maxHp,p.hp+30+t*10);g.particles.push(...[...Array(25)].map(()=>new Part(p.x,p.y,'#80e0ff')));}},
-'Вельзевул':{desc:'Высший. Поглощение HP<50% (25%), supreme-урон.',cd:4,cast(g,p){const t=p.skills[this.n].tier;const d=80*TM[t]+p.mag*2;const E=elemMul(p,this.el);const oR=130*(p.aoeMult||1);for(const e of g.enemies){if(!e.alive||d2(e.x,e.y,p.x,p.y)>=oR*oR)continue;if(e.hp<e.maxHp*0.5){e.alive=false;p.hp=Math.min(p.maxHp,p.hp+e.maxHp*0.4);p.mp=Math.min(p.maxMp,p.mp+e.maxHp*0.3);g.ftxt.push(new FTxt('ПОГЛОЩЕНО!',e.x,e.y,'#c080ff',1.5,16));AU.sfx('absorb');for(let i=0;i<10;i++)g.particles.push(new Part(e.x,e.y,'#c080ff'));if(Math.random()<0.25){const avail=Object.keys(SKILLS).filter(s=>!p.skills[s]&&!Object.values(SKILL_EVO).some(ev=>ev.next===s)&&!SKILLS[s].ult);if(avail.length){const ns=pick(avail);p.addSk(ns);g.ftxt.push(new FTxt('НАВЫК: '+ns,e.x,e.y-30,'#a0c0ff',2,14));}}}else e.dmg(d*E,'supreme');}for(const b of g.bosses)if(b.alive&&d2(b.x,b.y,p.x,p.y)<oR*oR)b.dmg(d*E,'supreme');p.hp=p.maxHp;p.mp=p.maxMp;g.particles.push(...[...Array(40)].map(()=>new Part(p.x,p.y,'#c080ff')));}},
-'Азатот':{ult:true,desc:'Божественный. Поглощение HP<50% (40%), supreme 400px, полное HP/MP, +100% урона и неуязвимость 5с.',cd:10,cast(g,p){const t=p.skills[this.n].tier;let dB=1+0.03*(p.resonanceCount||0);if(p.buffs.insp>0)dB*=1.2;if(p.buffs.res>0)dB*=1.5;if(p.buffs.luck>0)dB*=1.3;if(p.buffs.satanael>0)dB*=1.5;if(p.buffs.azatot>0)dB*=2;if(p.rid==='ogre'&&p.hp<p.maxHp*0.5)dB*=1.2;const cr=Math.random()*100<p.crit;const cm=cr?p.cdmg:1;const E=elemMul(p,this.el);const d=(150*TM[t]+p.mag*2)*dB*cm*E;const bzR=400*(p.aoeMult||1);castVis(g,p,'#c080ff',48,bzR*0.95);for(const e of g.enemies){if(!e.alive||d2(e.x,e.y,p.x,p.y)>=bzR*bzR)continue;if(e.hp<e.maxHp*0.5){e.alive=false;p.hp=Math.min(p.maxHp,p.hp+e.maxHp*0.4);p.mp=Math.min(p.maxMp,p.mp+e.maxHp*0.3);g.ftxt.push(new FTxt('ПОГЛОЩЕНО!',e.x,e.y,'#c080ff',1.5,16));AU.sfx('absorb');for(let i=0;i<10;i++)g.particles.push(new Part(e.x,e.y,'#c080ff'));if(Math.random()<0.4){const avail=Object.keys(SKILLS).filter(s=>!p.skills[s]&&!Object.values(SKILL_EVO).some(ev=>ev.next===s)&&!SKILLS[s].ult);if(avail.length){const ns=pick(avail);p.addSk(ns);g.ftxt.push(new FTxt('НАВЫК: '+ns,e.x,e.y-30,'#a0c0ff',2,14));}}}else e.dmg(d,'supreme');}for(const b of g.bosses)if(b.alive&&d2(b.x,b.y,p.x,p.y)<bzR*bzR)b.dmg(d,'supreme');p.hp=p.maxHp;p.mp=p.maxMp;p.buffs.invuln=5;p.buffs.azatot=5;castVis(g,p,'#c080ff',80,0);castVis(g,p,'#ffffff',20,60);g.ftxt.push(new FTxt('АЗАТОТ: ПОГЛОЩЕНИЕ ВСЕГО!',p.x,p.y-60,'#c080ff',3,22));g.shake=15;AU.sfx('sec');}},
+'Пожиратель':{desc:'Поглощает врагов с HP<30%. Шанс 15% выучить навык.',cd:6,cast(g,p){const t=p.skills[this.n].tier;const h=20+t*15;const E=elemMul(p,this.el);p.hp=Math.min(p.maxHp,p.hp+h);p.mp=Math.min(p.maxMp,p.mp+h);const pR=90*(p.aoeMult||1);for(const e of g.enemies){if(!e.alive||d2(e.x,e.y,p.x,p.y)>=pR*pR)continue;if(e.hp<e.maxHp*0.3){e.alive=false;p.hp=Math.min(p.maxHp,p.hp+e.maxHp*0.3);p.mp=Math.min(p.maxMp,p.mp+e.maxHp*0.2);g.ftxt.push(new FTxt('ПОГЛОЩЕНО!',e.x,e.y,'#50c8dc',1.5,16));AU.sfx('absorb');if(Math.random()<0.15){const avail=Object.keys(SKILLS).filter(s=>!p.skills[s]&&!p.usedSkills.has(s)&&!Object.values(SKILL_EVO).some(ev=>ev.next===s)&&!SKILLS[s].ult);if(avail.length){const ns=pick(avail);p.addSk(ns);g.ftxt.push(new FTxt('НАВЫК: '+ns,e.x,e.y-30,'#a0c0ff',2,14));}}}else e.dmg(25*TM[t]*E);}for(const b of g.bosses)if(b.alive&&d2(b.x,b.y,p.x,p.y)<pR*pR)b.dmg(25*TM[t]*E,src(t));g.particles.push(...[...Array(15)].map(()=>new Part(p.x,p.y,'#50c8dc')));g.ftxt.push(new FTxt('+'+h+' HP',p.x,p.y-30,'#50ff8a'));}},
+'Обжорство':{desc:'Поглощение HP<50%. Шанс 25%.',cd:5,cast(g,p){const t=p.skills[this.n].tier;const d=40*TM[t]+p.mag;const E=elemMul(p,this.el);const gR=110*(p.aoeMult||1);for(const e of g.enemies){if(!e.alive||d2(e.x,e.y,p.x,p.y)>=gR*gR)continue;if(e.hp<e.maxHp*0.5){e.alive=false;p.hp=Math.min(p.maxHp,p.hp+e.maxHp*0.4);p.mp=Math.min(p.maxMp,p.mp+e.maxHp*0.3);g.ftxt.push(new FTxt('ПОГЛОЩЕНО!',e.x,e.y,'#80e0ff',1.5,16));AU.sfx('absorb');if(Math.random()<0.25){const avail=Object.keys(SKILLS).filter(s=>!p.skills[s]&&!p.usedSkills.has(s)&&!Object.values(SKILL_EVO).some(ev=>ev.next===s)&&!SKILLS[s].ult);if(avail.length){const ns=pick(avail);p.addSk(ns);g.ftxt.push(new FTxt('НАВЫК: '+ns,e.x,e.y-30,'#a0c0ff',2,14));}}}else e.dmg(d*E);}for(const b of g.bosses)if(b.alive&&d2(b.x,b.y,p.x,p.y)<gR*gR)b.dmg(d*E,src(t));p.hp=Math.min(p.maxHp,p.hp+30+t*10);g.particles.push(...[...Array(25)].map(()=>new Part(p.x,p.y,'#80e0ff')));}},
+'Вельзевул':{desc:'Высший. Поглощение HP<50% (25%), supreme-урон.',cd:4,cast(g,p){const t=p.skills[this.n].tier;const d=80*TM[t]+p.mag*2;const E=elemMul(p,this.el);const oR=130*(p.aoeMult||1);for(const e of g.enemies){if(!e.alive||d2(e.x,e.y,p.x,p.y)>=oR*oR)continue;if(e.hp<e.maxHp*0.5){e.alive=false;p.hp=Math.min(p.maxHp,p.hp+e.maxHp*0.4);p.mp=Math.min(p.maxMp,p.mp+e.maxHp*0.3);g.ftxt.push(new FTxt('ПОГЛОЩЕНО!',e.x,e.y,'#c080ff',1.5,16));AU.sfx('absorb');for(let i=0;i<10;i++)g.particles.push(new Part(e.x,e.y,'#c080ff'));if(Math.random()<0.25){const avail=Object.keys(SKILLS).filter(s=>!p.skills[s]&&!p.usedSkills.has(s)&&!Object.values(SKILL_EVO).some(ev=>ev.next===s)&&!SKILLS[s].ult);if(avail.length){const ns=pick(avail);p.addSk(ns);g.ftxt.push(new FTxt('НАВЫК: '+ns,e.x,e.y-30,'#a0c0ff',2,14));}}}else e.dmg(d*E,'supreme');}for(const b of g.bosses)if(b.alive&&d2(b.x,b.y,p.x,p.y)<oR*oR)b.dmg(d*E,'supreme');p.hp=p.maxHp;p.mp=p.maxMp;g.particles.push(...[...Array(40)].map(()=>new Part(p.x,p.y,'#c080ff')));}},
+'Азатот':{ult:true,desc:'Божественный. Поглощение HP<50% (40%), supreme 400px, полное HP/MP, +100% урона и неуязвимость 5с.',cd:10,cast(g,p){const t=p.skills[this.n].tier;let dB=1+0.03*(p.resonanceCount||0);if(p.buffs.insp>0)dB*=1.2;if(p.buffs.res>0)dB*=1.5;if(p.buffs.luck>0)dB*=1.3;if(p.buffs.satanael>0)dB*=1.5;if(p.buffs.azatot>0)dB*=2;if(p.rid==='ogre'&&p.hp<p.maxHp*0.5)dB*=1.2;const cr=Math.random()*100<p.crit;const cm=cr?p.cdmg:1;const E=elemMul(p,this.el);const d=(150*TM[t]+p.mag*2)*dB*cm*E;const bzR=400*(p.aoeMult||1);castVis(g,p,'#c080ff',48,bzR*0.95);for(const e of g.enemies){if(!e.alive||d2(e.x,e.y,p.x,p.y)>=bzR*bzR)continue;if(e.hp<e.maxHp*0.5){e.alive=false;p.hp=Math.min(p.maxHp,p.hp+e.maxHp*0.4);p.mp=Math.min(p.maxMp,p.mp+e.maxHp*0.3);g.ftxt.push(new FTxt('ПОГЛОЩЕНО!',e.x,e.y,'#c080ff',1.5,16));AU.sfx('absorb');for(let i=0;i<10;i++)g.particles.push(new Part(e.x,e.y,'#c080ff'));if(Math.random()<0.4){const avail=Object.keys(SKILLS).filter(s=>!p.skills[s]&&!p.usedSkills.has(s)&&!Object.values(SKILL_EVO).some(ev=>ev.next===s)&&!SKILLS[s].ult);if(avail.length){const ns=pick(avail);p.addSk(ns);g.ftxt.push(new FTxt('НАВЫК: '+ns,e.x,e.y-30,'#a0c0ff',2,14));}}}else e.dmg(d,'supreme');}for(const b of g.bosses)if(b.alive&&d2(b.x,b.y,p.x,p.y)<bzR*bzR)b.dmg(d,'supreme');p.hp=p.maxHp;p.mp=p.maxMp;p.buffs.invuln=5;p.buffs.azatot=5;castVis(g,p,'#c080ff',80,0);castVis(g,p,'#ffffff',20,60);g.ftxt.push(new FTxt('АЗАТОТ: ПОГЛОЩЕНИЕ ВСЕГО!',p.x,p.y-60,'#c080ff',3,22));g.shake=15;AU.sfx('sec');}},
 'Великий Мудрец':{desc:'Ускорение мысли.',cd:8,cast(g,p){const t=p.skills[this.n].tier;const r=(60+t*20)*(p.aoeMult||1);const E=elemMul(p,this.el);for(const e of g.enemies)if(e.alive&&d2(e.x,e.y,p.x,p.y)<r*r)e.dmg(30*TM[t]*E);for(const b of g.bosses)if(b.alive&&d2(b.x,b.y,p.x,p.y)<r*r)b.dmg(30*TM[t]*E,src(t));g.ftxt.push(new FTxt('Анализ!',p.x,p.y-40,'#a0c0ff'));castVis(g,p,'#a0c0ff',25,r);}},
 'Рафаэль':{desc:'Король Мудрости.',cd:6,cast(g,p){const t=p.skills[this.n].tier;const rfR=150*(p.aoeMult||1);const E=elemMul(p,this.el);for(const e of g.enemies)if(e.alive&&d2(e.x,e.y,p.x,p.y)<rfR*rfR)e.dmg(60*TM[t]*E);for(const b of g.bosses)if(b.alive&&d2(b.x,b.y,p.x,p.y)<rfR*rfR)b.dmg(60*TM[t]*E,src(t));p.buffs.haste=4;g.timeSlowTimer=2;AU.sfx('slow');g.ftxt.push(new FTxt('ЗАМЕДЛЕНИЕ!',p.x,p.y-40,'#a0c0ff',2,18));castVis(g,p,'#a0c0ff',30,rfR);}},
-'Сиэль':{desc:'Божественный Разум.',cd:5,cast(g,p){const t=p.skills[this.n].tier;const E=elemMul(p,this.el);for(const e of g.enemies)if(e.alive)e.dmg(60*TM[t]*E,'supreme');for(const b of g.bosses)if(b.alive)b.dmg(60*TM[t]*E,'supreme');p.buffs.haste=6;p.buffs.stoic=4;g.timeSlowTimer=3.5;AU.sfx('slow');p.mp=Math.min(p.maxMp,p.mp+50);g.ftxt.push(new FTxt('СИЭЛЬ: ОПТИМИЗАЦИЯ!',p.x,p.y-40,'#ffffff',2.5,22));castVis(g,p,'#ffffff',60,120);}},
+'Сиэль':{ult:true,desc:'Божественный Разум. Оптимизирует бой, замедляет время и поражает всех врагов.',cd:6,cast(g,p){
+  const t=p.skills[this.n].tier;const E=elemMul(p,this.el);
+  const d=(180 * TM[t] + p.mag * 2.4) * E;
+  for(const e of g.enemies)if(e.alive)e.dmg(d,'supreme');
+  for(const b of g.bosses)if(b.alive)b.dmg(d,'supreme');
+  p.buffs.haste=6;p.buffs.stoic=4;g.timeSlowTimer=Math.max(g.timeSlowTimer,3.5);AU.sfx('slow');
+  p.mp=Math.min(p.maxMp,p.mp+80);
+  g.ftxt.push(new FTxt('СИЭЛЬ: ОПТИМИЗАЦИЯ!',p.x,p.y-40,'#ffffff',2.5,22));
+  skillVFX(g,p.x,p.y,'rune','#ffffff',260);
+}},
 'Универсальное Превращение':fan('Веер волн.',2.5,5,.15,25,'#f4f4ff',6,3),'Поглощение':burst('Удар по площади.',4,35,'#8cff8c',100),
 'Аура Повелителя':{desc:'+20% урона на 5 сек.',cd:8,cast(g,p){p.buffs.insp=5;g.ftxt.push(new FTxt('АУРА ПОВЕЛИТЕЛЯ!',p.x,p.y-40,'#ffcc44',2,18));castVis(g,p,'#ffcc44',15,0);castVis(g,p,'#ffcc44',24,80);}},
 'Сверхзвуковой Взрыв':shot('Пронзающая стрела.',3,30,'#ffdc78',5,800),'Пламя Ада':fan('Конус огня.',5,7,.12,30,'#ff6020',8,2,'fire'),
@@ -661,11 +670,27 @@ const SKILLS={
 'Бездна':burst('Поглощение.',15,200,'#200040',200),
 'Уриэль':{ult:true,desc:'Ультимативный навык Добродетели.',cd:12,cast(g,p){const t=p.skills[this.n].tier;const E=elemMul(p,this.el);p.hp=Math.min(p.maxHp,p.hp+200*TM[t]);p.buffs.shield=8;p.addShield(3+Math.floor(t/2),true);const urR=200*(p.aoeMult||1);for(const e of g.enemies)if(e.alive&&d2(e.x,e.y,p.x,p.y)<urR*urR)e.dmg(80*TM[t]*E);for(const b of g.bosses)if(b.alive&&d2(b.x,b.y,p.x,p.y)<urR*urR)b.dmg(80*TM[t]*E,src(t));g.ftxt.push(new FTxt('УРИЭЛЬ: БЛАГОСЛОВЕНИЕ!',p.x,p.y-40,'#fff8c0',2.5,22));castVis(g,p,'#fff8c0',40,urR);}},
 'Сатанаэль':{ult:true,desc:'Повелитель Гнева. 8 сек: +50% урона, +30% скорости атаки.',cd:20,cast(g,p){p.buffs.satanael=8;p.mp=p.maxMp;g.ftxt.push(new FTxt('РЕАКТОР МАГИКУЛ!',p.x,p.y-40,'#ff4040',2.5,22));for(let i=0;i<25;i++)g.particles.push(new Part(p.x,p.y,'#ff4040'));}},
-'Фауст':{ult:true,desc:'Ультимативный навык Вельдоры.',cd:8,cast(g,p){const t=p.skills[this.n].tier;const faR=250*(p.aoeMult||1);for(const e of g.enemies)if(e.alive&&d2(e.x,e.y,p.x,p.y)<faR*faR)e.atk*=0.5;for(const b of g.bosses)if(b.alive&&d2(b.x,b.y,p.x,p.y)<faR*faR)b.atk*=0.5;g.ftxt.push(new FTxt('АНАЛИЗ ФАУСТА!',p.x,p.y-40,'#50c8dc',2,18));castVis(g,p,'#50c8dc',30,faR);}},
+'Фауст':{ult:true,desc:'Король Расследования. Штормовой импульс (supreme) и -50% ATK врагам.',cd:8,cast(g,p){
+  const t=p.skills[this.n].tier;
+  const faR=280 * (p.aoeMult||1);
+  const d=(140 * TM[t] + p.mag * 1.8) * elemMul(p,'wind');
+  for(const e of g.enemies)if(e.alive&&d2(e.x,e.y,p.x,p.y)<faR * faR){e.dmg(d,'supreme');e.atk*=0.5;}
+  for(const b of g.bosses)if(b.alive&&d2(b.x,b.y,p.x,p.y)<faR * faR){b.dmg(d,'supreme');b.atk*=0.5;}
+  g.ftxt.push(new FTxt('ФАУСТ: ИСКАЖЕНИЕ ВЕРОЯТНОСТИ!',p.x,p.y-40,'#50c8dc',2,18));
+  skillVFX(g,p.x,p.y,'vortex','#50c8dc',faR);
+}},
 'Искажение Времени':{desc:'Замедляет время.',cd:7,cast(g,p){p.buffs.haste=3;g.timeSlowTimer=Math.max(g.timeSlowTimer,1.5);g.ftxt.push(new FTxt('ВРЕМЯ ИСКАЖЕНО!',p.x,p.y-40,'#a0e0ff',2,18));castVis(g,p,'#a0e0ff',20,80);}},
 'Пространственный Сдвиг':{desc:'Телепорт с уроном.',cd:6,cast(g,p,t){if(!t)return;const tr=p.skills[this.n].tier;p.x=cl(p.x+rnd(-200,200),50,WW-50);p.y=cl(p.y+rnd(-200,200),50,WH-50);t.dmg((30*TM[tr]+p.mag*.5)*elemMul(p,this.el),src(tr));g.particles.push(...[...Array(10)].map(()=>new Part(p.x,p.y,'#80d0ff')));}},
 'Хроно-Разлом':{desc:'Взрыв времени.',cd:9,cast(g,p){const tr=p.skills[this.n].tier;const E=elemMul(p,this.el);const d=(60*TM[tr]+p.mag)*E;const chR=180*(p.aoeMult||1);for(const e of g.enemies)if(e.alive&&d2(e.x,e.y,p.x,p.y)<chR*chR)e.dmg(d,'normal');for(const b of g.bosses)if(b.alive&&d2(b.x,b.y,p.x,p.y)<chR*chR)b.dmg(d,'normal');g.timeSlowTimer=Math.max(g.timeSlowTimer,2);g.ftxt.push(new FTxt('ХРОНО-РАЗЛОМ!',p.x,p.y-40,'#c080ff',2,18));castVis(g,p,'#c080ff',30,chR);}},
-'Йог-Сотот':{ult:true,desc:'Лавкрафтовский навык.',cd:12,cast(g,p){const t=p.skills[this.n].tier;const E=elemMul(p,this.el);for(const e of g.enemies)if(e.alive)e.dmg(200*TM[t]*E,'supreme');for(const b of g.bosses)if(b.alive)b.dmg(200*TM[t]*E,'supreme');p.buffs.haste=8;g.timeSlowTimer=4;g.ftxt.push(new FTxt('ЙОГ-СОТОТ: ВНЕ ВРЕМЕНИ!',p.x,p.y-40,'#c080ff',2.5,24));castVis(g,p,'#c080ff',60,150);}},
+'Йог-Сотот':{ult:true,desc:'Бог Пространства-Времени. Останавливает время и разрывает всех врагов.',cd:12,cast(g,p){
+  const t=p.skills[this.n].tier;const E=elemMul(p,this.el);
+  const d=(320 * TM[t] + p.mag * 3.2) * E;
+  for(const e of g.enemies)if(e.alive)e.dmg(d,'supreme');
+  for(const b of g.bosses)if(b.alive)b.dmg(d,'supreme');
+  p.buffs.haste=8;g.timeSlowTimer=Math.max(g.timeSlowTimer,4.5);
+  g.ftxt.push(new FTxt('ЙОГ-СОТОТ: ВНЕ ВРЕМЕНИ!',p.x,p.y-40,'#c080ff',2.5,24));
+  skillVFX(g,p.x,p.y,'vortex','#c080ff',320);
+}},
 'Порыв Ветра':{desc:'Поток ветра.',cd:3,cast(g,p,t){if(!t)return;const d=(15*TM[p.skills[this.n].tier]+p.mag*.3)*elemMul(p,this.el);t.dmg(d,'normal');g.particles.push(new Part(t.x,t.y,'#a0e0ff'));}},
 'Штормовое Крыло':{desc:'Удар штормовым ветром.',cd:4,cast(g,p,t){if(!t)return;const d=(30*TM[p.skills[this.n].tier]+p.mag*.5)*elemMul(p,this.el);t.dmg(d,'normal');for(let i=0;i<5;i++)g.particles.push(new Part(t.x,t.y,'#80d0ff'));}},
 'Громовой Шторм':{desc:'Мощный раскат грома.',cd:5,cast(g,p){const d=(60*TM[p.skills[this.n].tier]+p.mag)*elemMul(p,this.el);for(const e of g.enemies)if(e.alive&&d2(e.x,e.y,p.x,p.y)<200*200)e.dmg(d,'normal');for(const b of g.bosses)if(b.alive&&d2(b.x,b.y,p.x,p.y)<200*200)b.dmg(d,'normal');g.shake=6;g.ftxt.push(new FTxt('ГРОМОВОЙ ШТОРМ!',p.x,p.y-40,'#ffff80',2,18));castVis(g,p,'#ffff80',25,200);}},
@@ -781,17 +806,16 @@ const SKILLS={
   g.ftxt.push(new FTxt('МИХАЭЛЬ: ПРАВОСУДИЕ!', p.x, p.y-50, '#f0d060', 2.5, 22));
   castVis(g, p, '#f0d060', 40, 0);
 }},
-'Метатрон':{ult:true,desc:'Король Чистоты. Вращающийся крест из 8 лучей + очищение.',cd:15,cast(g,p){
+'Метатрон':{ult:true,desc:'Король Чистоты. Вращающийся крест из 8 лучей + полное восстановление.',cd:15,cast(g,p){
   const t=p.skills[this.n].tier;const E=elemMul(p,this.el);
-  const d=(250*TM[t]+p.mag*3)*E;
-  // Вращающийся крест из 8 лучей
-  laserRotate(g, p.x, p.y, 8, 1.5, {
-    length: 2000*(p.aoeMult||1),
-    width: 32*(p.aoeMult||1),
-    telegraph: 0.4,
-    duration: 2.0,
-    dps: d*0.4,
-    dmg: d*0.5,
+  const d=(450 * TM[t] + p.mag * 3.5) * E;
+  laserRotate(g, p.x, p.y, 8, 0.95, {
+    length: 2200 * (p.aoeMult||1),
+    width: 36 * (p.aoeMult||1),
+    telegraph: 0.35,
+    duration: 2.5,
+    dps: d * 0.65,
+    dmg: 0,
     color: '#ffffff',
     friendly: true,
     pierce: 99,
@@ -841,15 +865,20 @@ const SKILLS={
   g.ftxt.push(new FTxt('ЛЮЦИФЕР: ГОРДЫНЯ!',p.x,p.y-50,'#ff4040',2.5,22));
   castVis(g,p,'#ff4040',40,300);
 }},
-'Ноденс':{ult:true,desc:'Бог Бездны. Затягивает и стирает всех врагов.',cd:18,cast(g,p){
+'Ноденс':{ult:true,desc:'Бог Бездны. Затягивает врагов в сингулярность и стирает колоссальным уроном.',cd:14,cast(g,p){
   const t=p.skills[this.n].tier;const E=elemMul(p,this.el);
-  const d=(400*TM[t]+p.mag*3)*E;
-  for(const e of g.enemies)if(e.alive&&d2(e.x,e.y,p.x,p.y)<500*500)e.dmg(d,'supreme');
-  for(const b of g.bosses)if(b.alive&&d2(b.x,b.y,p.x,p.y)<500*500)b.dmg(d,'supreme');
-  p.buffs.invuln=3;
+  const mult=Math.min(3,1 + p.kills * 0.0005);
+  const d=(520 * TM[t] + (p.atk + p.mag) * 3.2) * E * mult;
+  const R=520 * (p.aoeMult||1);
+  for(const e of g.enemies)if(e.alive&&d2(e.x,e.y,p.x,p.y)<R * R){
+    e.dmg(d,'supreme');
+    const ang=Math.atan2(p.y-e.y,p.x-e.x);e.x+=Math.cos(ang) * 90;e.y+=Math.sin(ang) * 90;
+  }
+  for(const b of g.bosses)if(b.alive&&d2(b.x,b.y,p.x,p.y)<R * R)b.dmg(d,'supreme');
+  p.buffs.invuln=3;p.buffs.insp=6;
   g.shake=25;g.flash=0.6;
   g.ftxt.push(new FTxt('НОДЕНС: БЕЗДНА!',p.x,p.y-60,'#c0c0ff',3,26));
-  castVis(g,p,'#c0c0ff',60,0);
+  skillVFX(g,p.x,p.y,'vortex','#c0c0ff',R);
 }},
 'Самаэль':{desc:'Король Смертельного Яда. Яд + отхил от отравленных.',cd:6,cast(g,p){
   const t=p.skills[this.n].tier;const E=elemMul(p,this.el);
@@ -865,18 +894,21 @@ const SKILLS={
   g.ftxt.push(new FTxt('САМАЭЛЬ: ЯД!',p.x,p.y-50,'#80c080',2.5,20));
   castVis(g,p,'#80c080',25,250);
 }},
-'Бельфегор':{ult:true,desc:'Король Лени. Замораживает врагов на месте.',cd:16,cast(g,p){
+'Бельфегор':{ult:true,desc:'Король Лени. Погружает врагов в летаргию (5 сек) и вытягивает жизненную силу.',cd:14,cast(g,p){
   const t=p.skills[this.n].tier;const E=elemMul(p,this.el);
-  const d=(200*TM[t]+p.mag*2)*E;
-  for(const e of g.enemies)if(e.alive&&d2(e.x,e.y,p.x,p.y)<400*400){
-    e.dmg(d,'supreme');e.slowTimer=Math.max(e.slowTimer||0,5);
+  const d=(320 * TM[t] + p.mag * 2.8) * E;
+  const R=440 * (p.aoeMult||1);
+  let heal=0;
+  for(const e of g.enemies)if(e.alive&&d2(e.x,e.y,p.x,p.y)<R * R){
+    e.dmg(d,'supreme');e.slowTimer=Math.max(e.slowTimer||0,5);heal+=d * 0.05;
   }
-  for(const b of g.bosses)if(b.alive&&d2(b.x,b.y,p.x,p.y)<400*400){
+  for(const b of g.bosses)if(b.alive&&d2(b.x,b.y,p.x,p.y)<R * R){
     b.dmg(d,'supreme');b.slowTimer=Math.max(b.slowTimer||0,5);
   }
+  p.heal(Math.min(p.maxHp * 0.4,heal));
   g.timeSlowTimer=Math.max(g.timeSlowTimer,4);
   g.ftxt.push(new FTxt('БЕЛЬФЕГОР: ЛЕНЬ!',p.x,p.y-60,'#80ff80',3,24));
-  castVis(g,p,'#80ff80',50,400);
+  skillVFX(g,p.x,p.y,'ice','#80ff80',R);
 }},
 'Мамон':{desc:'Король Жадности. Вытягивает жизненную силу, ману и золото из врагов вокруг.',cd:9,cast(g,p){const t=p.skills[this.n].tier;const d=(105*TM[t]+p.mag*2)*elemMul(p,this.el);const R=300*(p.aoeMult||1);let drained=0;for(const e of g.enemies)if(e.alive&&d2(e.x,e.y,p.x,p.y)<R*R){e.dmg(d,'supreme');drained++;}for(const b of g.bosses)if(b.alive&&d2(b.x,b.y,p.x,p.y)<R*R){b.dmg(d,'supreme');drained+=3;}if(drained>0){p.heal(Math.min(p.maxHp*0.2,drained*8));p.mp=Math.min(p.maxMp,p.mp+drained*5);p.gold+=drained*2;p.buffs.insp=5;}g.ftxt.push(new FTxt('МАМОН: ЖАДНОСТЬ!',p.x,p.y-50,'#ffcc44',2.5,22));skillVFX(g,p.x,p.y,'vortex','#ffcc44',R);}},
 'Амон':{ult:true,desc:'Король Алчности. Крадет жизнь (вампиризм x5).',cd:14,cast(g,p){
@@ -1646,28 +1678,37 @@ const BT={
 
 
 const LOCS=[
-{n:'Пещера запечатывания',d:'Здесь спал Вельдор.',m:{eh:1,ea:1,es:1},bg:'#0a0a1a'},
-{n:'Великий лес Джура',d:'Родина монстров.',m:{eh:1,ea:1,es:1},bg:'#0a1408'},
-{n:'Деревня гоблинов',d:'Дом Ригурда.',m:{eh:.9,ea:.9,es:1},bg:'#0a140a'},
-{n:'Озеро Шинсу',d:'Усиливает магию.',m:{eh:1.1,ea:1.1,es:1.1},bg:'#051828'},
-{n:'Дваргон',d:'Королевство дварфов.',m:{eh:1.2,ea:1,es:.9},bg:'#1a1008'},
-{n:'Руины Имп. форта',d:'Остатки форта.',m:{eh:1.4,ea:1.2,es:1},bg:'#1a0a0a'},
-{n:'Вальпургис',d:'Земли Демонов-Правителей.',m:{eh:1.6,ea:1.4,es:1.1},bg:'#100510'},
-{n:'Пустошь Империи',d:'Земли элитных солдат.',m:{eh:1.8,ea:1.6,es:1.1},bg:'#1a1008'},
-{n:'Небесный дворец',d:'Обитель ангелов.',m:{eh:2,ea:1.6,es:1.2},bg:'#101828'},
-{n:'Бездна',d:'Демоны.',m:{eh:2.2,ea:1.8,es:1.3},bg:'#0a0510'},
-{n:'Апокрифический разлом',d:'Где ломается судьба.',m:{eh:2.5,ea:2,es:1.3,chaos:1},bg:'#100510'}
+{n:'Пещера запечатывания',d:'Древние кристальные гроты, насыщенные магикулами, где три столетия томился в заточении Штормовой Дракон Вельдора.',m:{eh:1,ea:1,es:1},bg:'#0a0a1a'},
+{n:'Великий лес Джура',d:'Необъятные первобытные чащи в сердце континента, где обитают кланы монстров под покровительством Темпеста.',m:{eh:1,ea:1,es:1},bg:'#0a1408'},
+{n:'Деревня гоблинов',d:'Укреплённое поселение на опушке леса Джура, с которого началось строительство Федерации Джура-Темпест.',m:{eh:.9,ea:.9,es:1},bg:'#0a140a'},
+{n:'Озеро Шинсу',d:'Кристально чистые воды у подножия гор Канаат, концентрирующие магическую энергию и ускоряющие восстановление сил.',m:{eh:1.1,ea:1.1,es:1.1,mp:2},bg:'#051828'},
+{n:'Дваргон',d:'Неприступное подземное королевство Вооружённой Нации Дваргон, прославленное великими кузнецами и мастерами рун.',m:{eh:1.2,ea:1,es:.9},bg:'#1a1008'},
+{n:'Руины Имп. форта',d:'Обугленные бастионы на границе Восточной Империи, хранящие следы жестоких пограничных сражений.',m:{eh:1.4,ea:1.2,es:1},bg:'#1a0a0a'},
+{n:'Вальпургис',d:'Таинственное измерение Банкета Повелителей Демонов, где решаются судьбы правителей и вспыхивают битвы высших существ.',m:{eh:1.6,ea:1.4,es:1.1},bg:'#100510'},
+{n:'Пустошь Империи',d:'Выжженные равнины Восточной Империи, по которым маршируют закалённые в боях легионы и имперские рыцари.',m:{eh:1.8,ea:1.6,es:1.1},bg:'#1a1008'},
+{n:'Небесный дворец',d:'Парящая за облаками цитадель серафимов и архангелов, сияющая ослепительным светом правосудия.',m:{eh:2,ea:1.6,es:1.2},bg:'#101828'},
+{n:'Бездна',d:'Первозданный мир тьмы и хаоса, откуда приходят архидемоны и древние Примордиали.',m:{eh:2.2,ea:1.8,es:1.3},bg:'#0a0510'},
+{n:'Апокрифический разлом',d:'Искажённая граница реальности за пределами мироздания, где пробуждаются Аватары Разлома и порождения Хаоса.',m:{eh:2.5,ea:2,es:1.3,chaos:1},bg:'#100510'}
 ];
 
-const CHR={
-'📜 Пролог':`Мир Тенсуры создан Вельданавой, Звездным Королем-Драконом.
-Римуру Темпест, переродившись слизнем, обретает «Пожиратель» и «Мудреца».
-Пожиратель → Обжорство (Уникальный) → Вельзевул (Высший) → Азатот (Божественный).
-Мудрец → Великий Мудрец (Уникальный) → Рафаэль (Высший) → Сиэль (Божественный).
-Йог-Сотот — ветвь времени. Ньярлатотеп и Шуб-Ниггурат — порождения Хаоса.
-Только Высшие и Божественные силы способны бросить вызов Истинным Драконам.`,
 
-'⚔️ Режимы игры':`1. Обычная игра — классическое выживание. Выберите расу, героя и локацию.
+const CHR={
+'📜 Пролог':`I. СОТВОРЕНИЕ МИРА И ИСТИННЫЕ ДРАКОНЫ
+В начале времён Звёздный Король-Дракон Вельданава сотворил Кардинальный Мир — вселенную, пронизанную магикулами, где воля и душа способны переписывать законы реальности. Вместе с ним появились Истинные Драконы: Штормовой Вельдора, Белая Драконица Льда Вельзард и Багровая Драконица Жара Вельгринд.
+
+II. ПЕРЕРОЖДЕНИЕ И ПУТЬ ВЛАДЫКИ
+В глубокой Пещере Запечатывания, где был скован Вельдора, переродился Сатору Миками — скромный слизень по имени Римуру Темпест. Обладая лишь двумя уникальными дарами — «Пожирателем» и «Мудрецом», — он начал свой путь от безымянного монстра до Истинного Повелителя Демонов и Высшего Существа.
+  • Путь Поглощения: Пожиратель → Обжорство → Вельзевул (Высший ★) → Азатот (Божественный ✦).
+  • Путь Разума: Мудрец → Великий Мудрец → Рафаэль (Высший ★) → Сиэль (Божественный ✦).
+
+III. ЗАКОНЫ ДУШИ И БОЖЕСТВЕННЫЙ СИНТЕЗ
+Каждый герой этого мира несёт в себе уникальное семя силы. Проходя через горнило битв, обычные навыки пробуждаются в Высшие (★) и Божественные (✦) законы — такие как Повелитель Времени Йог-Сотот, Владыка Хаоса Ньярлатотеп или Король Правосудия Михаэль. Лишь сила Высшего ранга способна пробить абсолютную защиту Истинных Драконов и Серафимов.
+
+Судьба Кардинального Мира и Темпеста теперь в твоих руках. Выбери свою расу, пробуди скрытые силы и пройди путь от первой волны до вершины творения!`,
+
+get '⚔️ Режимы игры'(){
+  const chainNames=(SV.d.secWins||0)>0?'Иварадж → Вельданава → Руверудж':'??? → ??? → ???';
+  return `1. Обычная игра — классическое выживание. Выберите расу, героя и локацию.
 2. Путешествие по истории — сюжетный режим. Каждый новый босс переносит вас в новую локацию.
 3. Мастер Оружия (Арсенал) — магия и навыки отключены. Вы экипируете 3 оружия в слоты Q/E/R.
    • Все 3 оружия бьют автоатаками с независимыми кулдаунами.
@@ -1675,13 +1716,15 @@ const CHR={
 4. Властитель Магии (Чародей) — оружие и навыки отключены. Q/E/R усиливают заклинания.
    • Регенерация маны удвоена.
 5. Бесконечный режим — после 50-й волны игра не заканчивается.
-   • Цепочка боссов (Иварадж → Вельданава → Руверудж) проходит как обычно.
+   • Цепочка боссов (${chainNames}) проходит как обычно.
    • С 55-й волны каждые 5 волн появляются ДВА случайных босса одновременно.
    • Их HP, ATK и SPD растут с каждой волной. Перезарядка их атак ускоряется.
    • Мобы спавнятся всё быстрее, но их количество фиксируется на уровне 50-й волны.
 6. Идеальное Парирование — у вас нет атак. Только парирование (F/ПКМ) и отражение урона.
    • Q/E/R: Широкое парирование, Рывок, Абсолютная защита.
-   • Улучшения на уровень: Окно парирования, Урон отражения, Радиус, Заряды.`,
+   • Улучшения на уровень: Окно парирования, Урон отражения, Радиус, Заряды.`;
+},
+
 
 '🧬 Расы':Object.values(RACES).map(r=>`${r.n}
 ${r.d}
@@ -1693,6 +1736,9 @@ ${r.d}
 get '✨ Навыки'(){return Object.entries(SKILLS).map(([n,s])=>`${n}: ${s.desc} (КД: ${s.cd}с)`).join('\n\n')+
 '\n\n==============================\n[!] ТИРЫ НАВЫКОВ: '+TI.join(' → ')+
 '\nУсиление до Высшего — 4 осколка. До Божественного — 7 осколков.\n\n'+
+'🌀 РЕЗОНАНС НАВЫКОВ:\n'+
+'Навыки, находящиеся ВНЕ слотов Q/E/R, дают пассивный бонус +3% к урону за каждый такой навык.\n'+
+'Кроме того, они автоматически применяются раз в 1.5 секунды (с перезарядкой ×4 от базовой; ультимативные навыки в резонансе не срабатывают).\n\n'+
 '🌿 ВЕТКИ ЭВОЛЮЦИИ НАВЫКОВ:\n'+
 Object.entries(SKILL_EVO).map(([from,ev])=>`  • ${from} → ${ev.next} (${TI[ev.startTier||0]})`).join('\n')+'\n\n'+
 '⚗️ РЕЦЕПТЫ СИНТЕЗА (FUSION):\n'+
@@ -1707,40 +1753,189 @@ SYNTHESIS.map(syn=>{
 
 '🔮 Магия':SPELLS.map(s=>`${s.n} — ${s.d} урона (MP: ${s.mp}, КД: ${s.cd}с)${s.laser?' [Лазер]':''}${s.pattern?' ['+s.pattern+']':''}`).join('\n')+'\n\n[!] Реген маны: 3 + (0.25 × Уровень) + 1% от макс. MP в секунду.',
 
-'💍 Артефакты':ARTS.map(a=>`${a.n}: ${a.d}`).join('\n'),
-
-'🌀 Резонанс':`Навыки, находящиеся ВНЕ слотов Q/E/R, дают пассивный бонус +3% к урону.
-Кроме того, они автоматически применяются раз в 1.5 секунды (с перезарядкой x4 от базовой).`,
+get '💍 Артефакты'(){return ARTS.map(a=>`• ${a.n}: ${a.d}`).join('\n')+
+'\n\n==============================\n⚗️ УНИКАЛЬНЫЕ РЕЛИКВИИ СИНТЕЗА:\n'+
+'Создаются при повышении уровня, если собраны два нужных артефакта:\n\n'+
+SYNTHESIS.filter(s=>s.type==='art').map(s=>`✦ ${s.result.n} (${s.req[0]} + ${s.req[1]})\n   ${s.result.d} — ${s.desc}`).join('\n\n')},
 
 '👹 Враги':ET.map(e=>`${e.n} — HP: ${e.h}, ATK: ${e.a}, Ур: ${e.l}${e.behavior?' ('+e.behavior+')':''}`).join('\n')+'\n\n[★] ЭЛИТА:\n'+ELITE.map(e=>`  ★ ${e.n}`).join('\n'),
 
-'👑 Боссы':Object.entries(BT).filter(([n,b])=>!b.sec && !['Вельдора_и_Вельгринд','Вельзард_и_Гай','Михаэль_и_Фелдвей'].includes(n)).map(([n,b])=>`${n} (Волна ${b.w}): HP ${b.h}, ATK ${b.a}`).join('\n\n')+
-'\n\nВельдора и Вельгринд (Волна 35): HP 10400 + 12000, ATK 52 / 58 — Истинные Драконы Шторма и Пламени (★ Высший).\n\n'+
-'Вельзард и Гай Кримзон (Волна 40): HP 14300 + 17600, ATK 64 / 72 — Белая Драконица Льда и Красный Повелитель Гордыни (★ Высший).\n\n'+
-'Михаэль и Фелдвей (Волна 45): HP 19200 + 26400, ATK 50 / 60 — Король Правосудия и Король Фантомов (★ Высший).'+
-'\n\n[!] МЕХАНИКА ГНЕВА: Если убить босса быстрее чем за 20 секунд, он войдет в ГНЕВ (HP=1, ATK и скорость атаки умножаются на 2→4, кулдауны растут). Переживите 20 секунд — босс падет.\n[!] В Бесконечном режиме после 50-й волны боссы появляются парами.',
+get '👑 Боссы'(){
+  const finalSec=(SV.d.secWins||0)>0
+    ?`III. ФИНАЛЬНАЯ ЦЕПОЧКА (Волна 50, ★ Высший ранг — РАЗБЛОКИРОВАНО):
 
-'🗺️ Локации':LOCS.map(l=>`${l.n} — ${l.d}`).join('\n\n'),
+  • 1/3. Иварадж ★ (HP 41 600, ATK 65, Осколки: 5) — Дракон Разрушения. Телепортируется, бьёт хаос-веерами, спиралями и вращающимися лазерами.
+  • 2/3. Вельданава ★ (HP 89 600, ATK 75, Осколки: 5) — Звёздный Король-Дракон. Призывает ангелов, создаёт ленты Мёбиуса, зонтики света и тройные божественные лучи.
+  • 3/3. Руверудж ★ (HP 165 000, ATK 100, Осколки: 10) — Абсолютное слияние Иварадж и Вельданавы. Отменяет снаряды игрока и обрушивает эхо-взрывы и лучи бездны.`
+    :`III. ФИНАЛЬНАЯ ВОЛНА (Волна 50, ★ Высший ранг):
 
-'🌪️ Стихии и атрибуты':`Стихии: Огонь, Лёд, Ветер, Земля, Свет, Тьма.
-Атрибуты: Время, Разум, Хаос, Пустота.
-Артефакты усиливают конкретную стихию на 25%. «Призма стихий» дает +10% ко всем стихиям сразу.`,
+  • [ ??? ] — ДАННЫЕ ЗАСЕКРЕЧЕНЫ.
+  • На 50-й волне пробуждается древнее бедствие за пределами привычного мира. Пройдите финальное испытание хотя бы один раз, чтобы раскрыть истинные хроники этого сражения.`;
 
-'🗡️ Оружие':`Всего в игре более 60 видов оружия в 7 классах:
+  return `Сюжетные боссы появляются каждые 5 волн начиная с 10-й. На время битвы арена замыкается силовым барьером радиусом 680px.
+
+==============================
+I. ОДИНОЧНЫЕ ПРАВИТЕЛИ (Волны 10–30):
+
+  • Волна 10 — Гельд, Орк-лорд (HP 2 200, ATK 28, Осколки: 3)
+    Владыка орков-пожирателей. Сотрясает землю с замедлением, исцеляется при ударах в ближнем бою и впадает в ярость во 2-й фазе.
+
+  • Волна 15 — Хината Сакагучи (HP 3 360, ATK 30, Осколки: 3)
+    Капитан Святого Рыцарства. Совершает стремительные рывки Melt Slash, игнорирующие 50% защиты героя.
+
+  • Волна 20 — Клейман (HP 4 480, ATK 34, Осколки: 3)
+    Повелитель Демонов-Кукловодов. Призывает марионеток, бьёт пси-волнами по площади и закручивает тёмные спирали.
+
+  • Волна 25 — Милим Нава (HP 8 960, ATK 50, Осколки: 4)
+    Драгоноид и Разрушительница. Чем меньше у неё здоровья, тем выше её атака. В 1-й фазе бьёт гигантским лучом Drago Nova, во 2-й — Лентой Ярости.
+
+  • Волна 30 — Леон Кромвель [Пробуждённый] (HP 14 400, ATK 64, Осколки: 5)
+    Золотой Герой и Король Чистоты. Способен развеивать все активные баффы и щиты игрока, атакует сериями выпадов и золотыми крестами.
+
+==============================
+II. ПАРНЫЕ ВЛАДЫКИ (Волны 35–45, ★ Высший ранг):
+[!] Начиная с 35-й волны боссы имеют защиту ★: урон им наносят только Высшие/Божественные навыки, Легендарное оружие (ранг 4+) и магия 3–4 ранга. Если один из напарников падает, второй впадает в ярость и усиливается!
+
+  • Волна 35 — Вельдора и Вельгринд ★ (HP 10 400 + 12 000, ATK 52 / 58, Осколки: 5)
+    Истинные Драконы Шторма и Пламени. Вельдора бьёт штормовыми веерами, Вельгринд — кольцами жара, а вместе они создают перекрёстный огонь.
+
+  • Волна 40 — Вельзард и Гай Кримзон ★ (HP 14 300 + 17 600, ATK 64 / 72, Осколки: 5)
+    Белая Драконица Льда и Красный Повелитель Гордыни. Вельзард ставит ледяные стены, блокирующие снаряды, и замораживает, а Гай телепортируется и режет ядерным пламенем. Вместе запускают Конвергенцию Льда и Пламени.
+
+  • Волна 45 — Михаэль и Фелдвей ★ (HP 19 200 + 26 400, ATK 50 / 60, Осколки: 4)
+    Король Правосудия и Король Фантомов. Михаэль наказывает за каждый активный бафф игрока взрывными печатями и бьёт крестами света, а Фелдвей расставляет ловушки бездны.
+
+==============================
+${finalSec}
+
+==============================
+🌀 ОСОБЫЕ БОССЫ И МЕХАНИКИ:
+  • Аватар Разлома (Апокрифический разлом, волны 6, 9, 12... с шансом 25%): Мини-босс хаоса (с 35-й волны получает защиту ★). Награда: +1 Переброс [R], полное HP/MP, +180 золота, +1 уровень и 50% шанс на Сундук реликвий.
+  • Механика Гнева: Если опустить HP босса до 0 быстрее чем за 20 секунд, он войдёт в ГНЕВ (HP=1, неуязвимость, рост ATK ×2→×4 и ускорение атак). Переживите 20 секунд — и босс падёт от истощения.
+  • Бесконечный режим (55+ волна): Каждые 5 волн выходят два случайных [Пробуждённых] босса с бесконечным ростом характеристик.`;
+},
+
+'🗺️ Локации':LOCS.map((l,idx)=>{
+  const m=l.m||{};
+  const stats=[];
+  if(m.eh&&m.eh!==1)stats.push(`HP врагов ×${m.eh}`);
+  if(m.ea&&m.ea!==1)stats.push(`ATK врагов ×${m.ea}`);
+  if(m.es&&m.es!==1)stats.push(`SPD врагов ×${m.es}`);
+  if(m.mp)stats.push(`Бонус регена MP +${m.mp}/с`);
+  if(m.chaos)stats.push('☠ Зона Хаоса (Хаос-враги и Аватары Разлома)');
+  const modText=stats.length>0?stats.join(' · '):'Стандартные параметры (×1.0)';
+  return `${idx+1}. ${l.n}\n   ${l.d}\n   Модификаторы: ${modText}`;
+}).join('\n\n')+
+'\n\n==============================\n[!] В режиме «История» локации сменяются автоматически после победы над каждым сюжетным боссом — от Пещеры запечатывания до Апокрифического разлома.',
+
+'🌪️ Стихии и атрибуты':`Каждый навык, заклинание и стихийное оружие в игре привязаны к одной из 6 стихий или 4 высших атрибутов. Бонусы от артефактов, оружия и «Призмы стихий» перемножаются между собой.
+
+==============================
+🔥 ШЕСТЬ ПЕРВОРОДНЫХ СТИХИЙ:
+
+  • Огонь (Fire): Разрушительное пламя и взрывы (Пламя Ада, Ядерное Пламя, Аматэрасу, Ктугха, Метеор). Усиливается «Кольцом огня» (+25%) и «Мечом Сидзуэ» (+25%). Эффективен против нежити.
+  • Лёд (Ice): Заморозка и контроль скорости врагов (Водяная Струя, Ледяная Тюрьма, Абсолютный Ноль, Гавриил, Ктулху). Усиливается «Ледяным сердцем» (+25%). Эффективен против драконов.
+  • Ветер (Wind): Скорость, молнии и штормовые вихри (Порыв Ветра, Громовой Удар, Вельдора, Индра, Ваю, клинки вихря). Усиливается «Громовым камнем» (+25%).
+  • Земля (Earth): Гравитация, барьеры и ударные волны (Каменная Кожа, Гравитационная Сфера, Уриэль, Терра Матер). Усиливается «Сердцем гор» (+25%).
+  • Свет (Light): Очищающие кресты, лазеры и исцеление (Святой Луч, Господство, Михаэль, Метатрон, Сариэль, Эльпис). Усиливается «Святым символом» (+25%). Эффективен против демонов и орков.
+  • Тьма (Dark): Проклятия, вампиризм и смертельный яд (Тёмная Стрела, Азазель, Люцифер, Самаэль, Бельфегор, Асмодей). Усиливается «Печатью тьмы» (+25%). Эффективен против ангелов.
+
+==============================
+🌌 ЧЕТЫРЕ ВЫСШИХ АТРИБУТА:
+
+  • Время (Time): Искажение хода битвы, замедление врагов и телепортация (Ускорение Мысли, Искажение Времени, Хроно-Разлом, Йог-Сотот). Усиливается «Песочными часами Хроноса» (+25%).
+  • Разум (Mind): Анализ, просчёт траекторий и перестройка заклинаний (Мудрец, Великий Мудрец, Рафаэль, Сиэль, Яоёродзу, Агастья). Усиливается «Диадемой разума» (+25%).
+  • Хаос (Chaos): Иллюзии, искажение реальности и непредсказуемые эффекты (Иллюзия, Лабиринт, Мефисто, Ньярлатотеп, Шуб-Ниггурат). Усиливается «Оком хаоса» (+25%).
+  • Пустота (Void): Абсолютное поглощение и аннигиляция материи (Поглощение, Пожиратель, Обжорство, Вельзевул, Азатот, Ноденс). Усиливается «Пустотным кристаллом» (+25%).
+
+==============================
+[!] УНИВЕРСАЛЬНОЕ УСИЛЕНИЕ:
+  • «Призма стихий» даёт +10% ко всем 10 стихиям и атрибутам сразу.
+  • «Осколок Звёздного Короля» даёт +20% ко всем стихиям и атрибутам.
+  • Пробуждение 100-го уровня и оружие 5–6 ранга дополнительно разгоняют стихийные множители.`,
+
+
+get '🗡️ Оружие'(){return `Всего в игре более 70 видов оружия в 7 классах:
 Обычное (20–28) → Специальное (45–60) → Редкое (85–120) → Уникальное (170–240) → Легендарное (340–480) → Мифическое (700–960) → Создание Мира (1450–1920). Эльпис (3200).
 [!] Легендарное оружие (ранг 4) и выше наносит ВЫСШИЙ (Supreme) урон, пробивающий защиту Истинных Драконов.
-[!] Золото: убийство (1 + 0.02×LCK), босс (+120), зачистка волны (+2×N).`,
+[!] Золото: убийство (1 + 0.02×LCK), босс (+120), зачистка волны (+2×N).
 
-'📊 LCK и RES':`Удача (LCK):
-  • +0.3% к шансу крита за 1 LCK
-  • +0.2% к уклонению за 1 LCK
-  • +0.5% к крит-урону за 1 LCK
-  • +2% к получаемому золоту за 1 LCK
+==============================
+⚔️ ПОЛНЫЙ КАТАЛОГ ОРУЖИЯ:
 
-Сопротивление (RES):
-  • -1% урона от снарядов, лазеров и яда за 1 RES (максимальный кап — 50%).`,
+`+WEAPONS.map(w=>{
+  const rName=RANKS[w.rank]?RANKS[w.rank].n:'Обычное';
+  const supTag=w.rank>=4?' ★':'';
+  return `${w.n}${supTag} [${rName}] — ${w.cost} зол. (ATK +${w.a}, MAG +${w.m})\n   ${w.d}`;
+}).join('\n\n')},
 
-'⏳ Хронология':`Пещера → Лес Джура → Деревня гоблинов → Озеро Шинсу → Дваргон → Гельд → Хината → Клейман → Милим → Леон → Вельдора и Вельгринд → Вельзард и Гай Кримзон → Михаэль и Фелдвей → Иварадж → Вельданава → Руверудж`,
+get '🏛️ Тайны и Реликвии'(){return `✦ ПРОБУЖДЕНИЕ ИСТИННОГО БОГА (100 УР.):
+Достигнув 100-го уровня, герой открывает Преодоление (101–150 ур.) и выбирает один из трёх законов души (Манас, Владыка Драконов или Бесконечная Эволюция).
+
+⛩️ АЛТАРИ, РУНЫ И СУНДУКИ:
+  • Алтарь Поглощения: удержание в круге 3 сек даёт +200 золота и +1.5 уровня, но призывает 3 элитных врагов.
+  • Руны на карте: Кристалл маны (сброс КД магии), Хипокуте (лечение), Сфера поглощения (магнит опыта), Мегиддо (испепеление врагов), Ускорение мысли (-50% КД).
+  • Сундуки реликвий: появляются при движении (раз в 130 сек) и после победы над боссами (отмечаются на мини-карте).
+
+🛡️ ИДЕАЛЬНОЕ ПАРИРОВАНИЕ [F / ПКМ]:
+Блокирует атаку в окне 0.3 сек, сбрасывает КД парирования, замедляет время и отражает снаряды с ×2 уроном. Единственный способ пережить вражеские лазеры (помимо рывка Space).
+
+==============================
+☠️ ПРОКЛЯТЫЕ РЕЛИКВИИ (ЧЁРНЫЕ СУНДУКИ, С 15-Й ВОЛНЫ):
+
+`+CURSED_ARTS.map(a=>`☠ ${a.n}: ${a.d}`).join('\n\n')},
+
+get '⏳ Хронология'(){
+  const unlocked=(SV.d.secWins||0)>0;
+  const shortEnd=unlocked?'Иварадж → Вельданава → Руверудж':'??? → ??? → ???';
+  const ep6=unlocked
+    ?`ЭПОХА VI. ФИНАЛ СОЗДАНИЯ И АПОКРИФ (Волна 50+)
+  • Волна 50 (Финальная цепочка из 3 боссов подряд):
+    1. Иварадж, Дракон Разрушения (41 600 HP).
+    2. Вельданава, Звёздный Король-Дракон (89 600 HP).
+    3. Руверудж — слияние Иварадж и Вельданавы (165 000 HP).
+  • В Бесконечном режиме после 50-й волны каждые 5 волн появляются случайные парные [Пробуждённые] боссы с бесконечным ростом силы.`
+    :`ЭПОХА VI. ФИНАЛ СОЗДАНИЯ И АПОКРИФ (Волна 50+)
+  • Волна 50 (Финальная цепочка из 3 боссов подряд):
+    1. [ ??? ] — Засекречено.
+    2. [ ??? ] — Засекречено.
+    3. [ ??? ] — Засекречено.
+  • Пройдите 50-ю волну хотя бы один раз, чтобы открыть летопись финальной битвы.`;
+
+  return `КРАТКИЙ ПУТЬ:
+Пещера → Лес Джура → Деревня гоблинов → Озеро Шинсу → Дваргон → Гельд → Хината → Клейман → Милим → Леон → Вельдора и Вельгринд → Вельзард и Гай Кримзон → Михаэль и Фелдвей → ${shortEnd}
+
+==============================
+
+ЭПОХА I. РОЖДЕНИЕ В ПЕЩЕРЕ И СТАНОВЛЕНИЕ ТЕМПЕСТА (Волны 1–10)
+  • Пещера запечатывания → Великий лес Джура → Деревня гоблинов → Озеро Шинсу → Дваргон.
+  • Перерождение в мире магикул, первые союзники и развитие базовых навыков.
+  • Волна 10 — Босс: Гельд, Орк-лорд (2 200 HP). Победа над ним открывает доступ к Высшей магии (Ранг 3).
+
+ЭПОХА II. ИСПЫТАНИЕ СВЯТОЙ ЦЕРКВИ И ВАЛЬПУРГИС (Волны 11–20)
+  • Руины Имперского форта → Вальпургис.
+  • С 15-й волны появляются Чёрные сундуки с Проклятыми реликвиями, а в Апокрифическом разломе пробуждаются Аватары Разлома.
+  • Волна 15 — Босс: Хината Сакагучи (3 360 HP).
+  • Волна 20 — Босс: Клейман (4 480 HP).
+
+ЭПОХА III. ПРОБУЖДЕНИЕ ПОВЕЛИТЕЛЕЙ ДЕМОНОВ (Волны 21–30)
+  • Пустошь Империи.
+  • Волна 25 — Босс: Милим Нава (8 960 HP). Победа над ней открывает доступ к Божественной магии (Ранг 4).
+  • Волна 30 — Босс: Леон Кромвель (14 400 HP). Начиная с 30-й волны все сюжетные боссы выходят в форме [Пробуждённый].
+
+ЭПОХА IV. БИТВА ИСТИННЫХ ДРАКОНОВ И ВЛАДЫК (Волны 31–40)
+  • Небесный дворец.
+  • Начиная с 35-й волны боссы получают защиту ★: пробить их могут только Высшие/Божественные навыки, Легендарное оружие (ранг 4+) и магия 3–4 ранга.
+  • Волна 35 — Дуэт: Вельдора и Вельгринд (10 400 + 12 000 HP).
+  • Волна 40 — Дуэт: Вельзард и Гай Кримзон (14 300 + 17 600 HP).
+
+ЭПОХА V. ВЕЛИКАЯ ВОЙНА АНГЕЛОВ И ФАНТОМОВ (Волны 41–49)
+  • Бездна → Апокрифический разлом.
+  • В Кузне открывается сильнейшее оружие Уровня Создания Мира и «Эльпис (Надежда)».
+  • Волна 45 — Дуэт: Михаэль и Фелдвей (19 200 + 26 400 HP).
+
+${ep6}`;
+},
 
 '📚 Тома и сюжет':`Том 1: Римуру перерождается в пещере в виде слизня и встречает Вельдору, с которым заключает союз. Покинув пещеру, он объединяет гоблинов и волков, помогая им выжить в суровом лесу. Вместе с дварфами он закладывает фундамент для будущего государства Темпест. Армия орков под предводительством Гельда угрожает лесу Джура. Римуру впервые применяет свою силу Пожирателя в крупном сражении, защищая новых друзей.
 
@@ -2373,6 +2568,23 @@ return true;}
 specialUpdate(dt,p,g){
   const a=Math.atan2(p.y-this.y,p.x-this.x);
   const bn=(this.bn||'').replace(' [Пробуждённый]','');
+  if(bn.startsWith('Аватар Разлома')){
+    if(this.spCd<=0){
+      this.spCd=8.5;this.attackRot=(this.attackRot||0)+1;
+      if(this.attackRot%2===1){
+        g.ftxt.push(new FTxt('🌀 СПИРАЛЬ ИСКАЖЕНИЯ!',this.x,this.y-55,'#c060ff',1.8,17));
+        bhSpiralFint(g,this.x,this.y,a,310,1.9,-1.9,this.atk * 0.5,'#c060ff',5,{arms:4,flipAt:1.4,lifetime:4.2});
+      }else{
+        g.ftxt.push(new FTxt('🌀 ПУЛЬС РАЗЛОМА!',this.x,this.y-55,'#ff40a0',1.8,17));
+        const angToP=Math.atan2(this.y-p.y,this.x-p.x);
+        p.x=cl(p.x+Math.cos(angToP)*75,40,WW-40);
+        p.y=cl(p.y+Math.sin(angToP)*75,40,WH-40);
+        laserFan(g,this.x,this.y,a,3,0.22,{length:1500,width:16,telegraph:0.5,duration:0.75,dps:this.atk * 0.45,color:'#c060ff',hostile:true});
+      }
+      g.shake=7;
+    }
+  }
+
   if(bn==='Гельд, Орк-лорд'){
     if(this.spCd<=0){this.spCd=8;
       g.ftxt.push(new FTxt('ЗЕМЛЕТРЯС!',this.x,this.y-60,'#ffa040',2,18));
@@ -5031,7 +5243,7 @@ class Game {
       };
       
       if(Object.keys(p.skills).length<3){
-        const av=Object.keys(SKILLS).filter(s=>!p.skills[s]&&!Object.values(SKILL_EVO).some(e=>e.next===s)&&!SKILLS[s].ult);
+        const av=Object.keys(SKILLS).filter(s=>!p.skills[s]&&!p.usedSkills.has(s)&&!Object.values(SKILL_EVO).some(e=>e.next===s)&&!SKILLS[s].ult);
         if(av.length){
           const ns = pickWeighted(av, s => affinity.elems.includes(SKILL_ELEM[s]) ? 2.5 : 1);
           pool.push({n:'Навык: '+ns,k:'newSk',sk:ns});
@@ -5047,7 +5259,7 @@ class Game {
         })
       ).length;
       const maxSpellTier = defeatedStoryBosses >= 4 ? 4 : (defeatedStoryBosses >= 1 ? 3 : 2);
-      const avSp = SPELLS.filter(s => !p.spells.find(x => x.def.n === s.n) && (s.t || 0) <= maxSpellTier);
+      const avSp = SPELLS.filter(s => !p.spells.find(x => x.def.n === s.n) && !p.usedSpells.has(s.n) && (s.t || 0) <= maxSpellTier);
       if(avSp.length){
         const ns = pickWeighted(avSp, s => affinity.elems.includes(s.el) ? 2.5 : 1);
         pool.push({n:'Магия: '+ns.n,k:'newSp',sp:ns});
@@ -5066,7 +5278,7 @@ class Game {
         pool.push({n:'+1 Заряд парирования', k:'parryCharge'});
     }
     
-    const avA=ARTS.filter(a=>!p.arts.find(x=>x.n===a.n));
+    const avA=ARTS.filter(a=>!p.arts.find(x=>x.n===a.n)&&!p.usedArts.has(a.n));
     if(avA.length){
       const affinity = THEMES[p.cn] || THEMES[p.rid] || { elems: [], arts: [] };
       const pickWeighted = (arr, weightFn) => {
@@ -5238,7 +5450,7 @@ class Game {
   openRelicChest(cursed){
     const p=this.player;if(!p)return;
     const sourcePool=cursed?CURSED_ARTS:ARTS;
-    const av=sourcePool.filter(a=>!p.arts.find(x=>x.n===a.n));
+    const av=sourcePool.filter(a=>!p.arts.find(x=>x.n===a.n)&&!p.usedArts.has(a.n));
     if(!av.length){
       p.gold+=150;p.frag+=1;
       this.ftxt.push(new FTxt('Сундук: +150 золота и +1 осколок!',p.x,p.y-40,'#ffcc44',2,18));
@@ -5319,14 +5531,14 @@ class Game {
 
   spawnBoss(){
     if(this.bosses.length>0)return;
-    if(this.loc&&this.loc.n==='Апокрифический разлом'&&this.wave>=6&&this.wave%3===0&&this.wave%5!==0&&!this.bsSpawned.has('rift_'+this.wave)){
+        if(this.loc&&this.loc.n==='Апокрифический разлом'&&this.wave>=6&&this.wave%3===0&&this.wave%5!==0&&!this.bsSpawned.has('rift_'+this.wave)){
       this.bsSpawned.add('rift_'+this.wave);
-      if(Math.random()>0.50)return;
+      if(Math.random()>0.25)return;
       const bx=cl(this.player.x,250,WW-250),by=Math.max(120,this.player.y-320);
       const avDef={
         n:'Аватар Разлома (Ур.'+this.wave+')',
-        h:2200+this.wave * 650,a:24+this.wave * 2,s:1.7,
-        x:450+this.wave * 90,c:'#b440ff',z:28,p2:'#ff40a0',
+        h:750+this.wave * 260,a:11+this.wave * 1.1,s:1.65,
+        x:350+this.wave * 75,c:'#b440ff',z:26,p2:'#ff40a0',
         at:['pb','df','tp'],sh:'star',fr:0,sup:this.wave>=35?1:0
       };
       const av=new Boss(bx,by,avDef,this.loc.m);
@@ -5729,7 +5941,7 @@ class Game {
           p.buffs.insp=Math.max(p.buffs.insp,1.5);
           for(let j=0;j<20;j++)this.particles.push(new Part(p.x,p.y,'#ffff80'));
           this.shake=8;}}
-      if(ls.hostile&&!p.dodg&&p.buffs.invuln<=0){
+      if(ls.hostile&&!p.dodg){
         if(ls.hitsPoint(p.x,p.y,p.z)){
           ls.tickAcc=(ls.tickAcc||0)-dt;
           if(ls.tickAcc<=0){
